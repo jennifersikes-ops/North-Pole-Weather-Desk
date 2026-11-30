@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>North Pole Weather Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6F1F7; --surface:#FFFFFF; --surface2:#F2F8FB; --ink:#15233B; --muted:#4A5A73;
+  --pine:#1E6B4F; --berry:#B8243B; --gold:#C98F0E; --ice:#3E9CC0; --line:#C9DCE7;
+  --sky:#BFE0F0; --ground:#9BB98A; --sea:#4B8FC2; --good:#1E7A4A; --bad:#B8243B;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",Verdana,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1B33; --surface:#152848; --surface2:#1B3157; --ink:#EEF4FA; --muted:#A9B8CC;
+    --pine:#46B386; --berry:#F0566B; --gold:#F2C14E; --ice:#8FD3EA; --line:#2C4470;
+    --sky:#1E3A63; --ground:#3F5E46; --sea:#21507E; --good:#5BD09A; --bad:#FF7A8C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1B33; --surface:#152848; --surface2:#1B3157; --ink:#EEF4FA; --muted:#A9B8CC;
+  --pine:#46B386; --berry:#F0566B; --gold:#F2C14E; --ice:#8FD3EA; --line:#2C4470;
+  --sky:#1E3A63; --ground:#3F5E46; --sea:#21507E; --good:#5BD09A; --bad:#FF7A8C;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;min-height:100%}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:18px 18px 60px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;margin:0 0 .4em;letter-spacing:.01em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem)}
+h2{font-size:clamp(1.6rem,3.6vw,2.2rem)}
+h3{font-size:1.3rem}
+p{margin:0 0 .8em;max-width:68ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-family:var(--display);font-size:1.35rem;color:var(--berry)}
+.spirit{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800}
+.spirit b{color:var(--gold);font-size:1.15rem}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.btn{border:2px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 16px;font-weight:800}
+.btn:hover{border-color:var(--ice)}
+.btn.primary{background:var(--berry);border-color:var(--berry);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.green{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+label.field{display:block;font-weight:700;margin-bottom:10px}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface2)}
+textarea{min-height:130px;resize:vertical}
+select{width:auto;max-width:100%}
+
+/* start */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+.hero .lede{font-size:1.15rem}
+.hero svg{width:100%;height:auto}
+details.teacher{margin-top:12px;border-top:2px dashed var(--line);padding-top:10px}
+details.teacher summary{font-weight:800;cursor:pointer}
+
+/* hub */
+.hub{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;border-left:4px dotted var(--line)}
+.stop{position:relative;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.stop .num{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:1.5rem;background:var(--surface);border:3px solid var(--line);position:relative;z-index:1}
+.stop.done .num{background:var(--pine);border-color:var(--pine);color:#fff}
+.stop.open .num{border-color:var(--berry);color:var(--berry)}
+.stop button.card{text-align:left;width:100%;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.stop.open button.card{border-color:var(--berry)}
+.stop.locked button.card{opacity:.55;cursor:not-allowed}
+.card .t{font-family:var(--display);font-size:1.25rem;display:block}
+.card .meta{font-size:.88rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;font-weight:800;border-radius:6px;padding:1px 7px;background:var(--surface2);border:1px solid var(--line);margin-right:6px}
+.treebox{text-align:center}
+.treebox svg{width:100%;max-width:260px}
+
+/* workshop */
+.wshead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--berry)}
+.dot.past{background:var(--pine)}
+.navrow{display:flex;justify-content:space-between;gap:10px}
+.brief p{font-size:1.05rem}
+.brief .callout{background:var(--surface2);border-left:6px solid var(--gold);padding:10px 14px;border-radius:8px;margin:10px 0;max-width:68ch}
+.kw{font-weight:800;color:var(--pine)}
+.viz{width:100%;height:auto;background:var(--surface2);border-radius:14px;border:2px solid var(--line)}
+.actgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.readout{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:14px}
+.readout .big{font-family:var(--display);font-size:2rem;color:var(--gold)}
+.pill{border:2px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 14px;font-weight:700}
+.pill.sel{border-color:var(--berry);background:var(--berry);color:#fff}
+.pill.seen::after{content:" ✓"}
+.status{font-weight:800;margin-top:8px}
+.status.ok{color:var(--good)}
+.status.no{color:var(--bad)}
+
+/* quiz */
+.q{border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;background:var(--surface)}
+.q .prompt{font-weight:800;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 14px}
+.opt:hover:not(:disabled){border-color:var(--ice)}
+.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.opt.wrong{border-color:var(--bad);text-decoration:line-through;opacity:.7}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--good) 14%,var(--surface));border:2px solid var(--good)}
+.fb.no{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:2px solid var(--bad)}
+
+/* sort / misc */
+.sortgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.gift{border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--surface2);position:relative}
+.gift::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%);background:color-mix(in srgb,var(--berry) 22%,transparent);border-radius:2px;pointer-events:none}
+.gift p{position:relative;font-weight:700;margin-bottom:8px}
+.gift .btnrow{position:relative;margin:0}
+.gift.ok{border-color:var(--good)}
+.seq{display:grid;gap:8px}
+.seqitem{text-align:left;border:2px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 14px;font-weight:700}
+.seqitem.placed{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.seqitem.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.matchrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:2px dashed var(--line)}
+.matchrow:last-child{border-bottom:0}
+.matchrow .name{font-weight:800}
+.matchrow.ok .name::after{content:" ✓";color:var(--good)}
+.matchrow.no .name::after{content:" ✗";color:var(--bad)}
+.ctrls{display:grid;gap:14px}
+.ctrls fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0}
+.ctrls legend{font-weight:800;padding:0 6px}
+input[type=range]{width:100%;accent-color:var(--berry)}
+.checklist{list-style:none;padding:0;margin:8px 0 0}
+.checklist li::before{content:"○ ";color:var(--muted)}
+.checklist li.got::before{content:"● ";color:var(--good)}
+
+/* sleigh */
+.gamebox{position:relative}
+#sc{width:100%;height:auto;display:block;border-radius:16px;border:2px solid var(--line);background:#0E1E3D;touch-action:none}
+.hud{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;margin-bottom:8px}
+.modal{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 80%,transparent);display:grid;place-items:center;padding:14px;border-radius:16px}
+.modal[hidden]{display:none}
+.modal .q{max-width:560px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.touchrow{display:none;gap:10px;justify-content:center;margin-top:10px}
+.touchrow .btn{font-size:1.4rem;padding:8px 26px}
+@media (pointer:coarse){.touchrow{display:flex}}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(5,12,28,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.overlay .panel{max-width:460px;text-align:center}
+.cert{border:6px double var(--gold);border-radius:20px;padding:26px;text-align:center}
+.cert .who{font-family:var(--display);font-size:2.4rem;color:var(--berry)}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.stats div{background:var(--surface2);border:2px solid var(--line);border-radius:12px;padding:10px 16px}
+.stats b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--pine)}
+
+@media (max-width:760px){
+  .hero,.hub,.actgrid{grid-template-columns:1fr}
+  .matchrow{grid-template-columns:1fr}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+.flow{stroke-dasharray:10 8;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-18}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">North Pole Weather Desk</div>
+    <div class="spirit" aria-live="polite">✨ <b id="spiritN">0</b> Christmas Spirit</div>
+  </div>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ===================== STATE ===================== */
+const KEY = "npwd-8-10-v1";
+function fresh(){return {name:"",period:"",spirit:0,timeMs:0,prog:{},done:{},quiz:{},notes:{},acts:{},sleighBest:0,startedAt:null};}
+function load(){try{const s=localStorage.getItem(KEY);return s?Object.assign(fresh(),JSON.parse(s)):null;}catch(e){return null;}}
+let S = load() || fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addSpirit(n){S.spirit=Math.max(0,S.spirit+n);save();paintSpirit();}
+function paintSpirit(){document.getElementById("spiritN").textContent=S.spirit.toLocaleString();}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const view = document.getElementById("view");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* time on task */
+setInterval(()=>{if(S.name && document.visibilityState==="visible"){S.timeMs+=5000;save();}},5000);
+
+/* downloads: Claude artifact capability when available, plain link elsewhere (GitHub Pages, etc.) */
+let DL=null;
+try{ if(window.claude && typeof window.claude.use==="function"){ window.claude.use("downloads").then(d=>{DL=d;}).catch(()=>{}); } }catch(e){}
+async function saveFile(filename,text){
+  if(DL){ try{ await DL.save({filename,data:text}); return "saved"; }catch(e){ if(e && e.code==="declined") return "declined"; } }
+  const blob=new Blob([text],{type:"text/html"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  return "saved";
+}
+
+/* ===================== CONTENT ===================== */
+const W = [
+{id:"sun",title:"Solar Sleigh Lights",teks:"8.10A",mins:15,icon:"☀️",color:"#E7B53C",
+ blurb:"How the Sun, ocean, and air team up to make weather.",
+ steps:[
+  {t:"brief",h:"Why is Santa’s workshop so cold?",body:`
+   <p>Santa’s sleigh can’t launch until the elves fix their forecast — and every forecast starts with the <span class="kw">Sun</span>.</p>
+   <p>Earth is a ball tilted about 23.4°. In December, the Northern Hemisphere tilts <em>away</em> from the Sun. Near the equator, sunlight hits almost straight on, so its energy is packed into a small area. Near the poles, the same sunlight hits at a low slant and spreads over a much bigger area, so each square meter gets less energy.</p>
+   <div class="callout">Uneven heating is the engine of all weather. Warm places and cold places make air move (wind) and water evaporate (clouds and rain).</div>
+   <p>Next: aim the sunlight at four places on the first day of winter and watch what happens to the beam.</p>`},
+  {t:"act",act:"beam"},
+  {t:"quiz",qs:["s1","s2"]},
+  {t:"brief",h:"The great land-versus-water heat race",body:`
+   <p><span class="kw">Land heats up fast and cools down fast.</span> <span class="kw">Water heats up slowly and cools down slowly</span> — it can store a huge amount of heat.</p>
+   <p>When the ground gets hot, it warms the air above it. Warm air expands, becomes less dense, and <span class="kw">rises</span>, leaving lower air pressure behind. Cooler, denser air slides in to take its place. Air moving from high pressure to low pressure is <span class="kw">wind</span>.</p>
+   <p>At a Texas beach like South Padre Island, this happens every single day. Switch between afternoon and night to see it.</p>`},
+  {t:"act",act:"breeze"},
+  {t:"brief",h:"The Sun runs the water cycle",body:`
+   <p>The <span class="kw">hydrosphere</span> (all of Earth’s water) and the <span class="kw">atmosphere</span> (the air) trade energy constantly. Sunlight gives water molecules enough energy to <span class="kw">evaporate</span> into water vapor.</p>
+   <div class="callout">Here’s the secret elves love: when water vapor <span class="kw">condenses</span> back into cloud droplets, it releases that stored heat into the air. That hidden heat powers thunderstorms — and hurricanes.</div>
+   <p>Put the steps of the water cycle in the right order.</p>`},
+  {t:"act",act:"cycle"},
+  {t:"quiz",qs:["s3","s4","s5"]},
+  {t:"note",prompt:"Elf field note: Explain how energy from the Sun, the ocean (hydrosphere), and the air (atmosphere) work together to make a sea breeze. Use the words heats, rises, and pressure."}
+ ]},
+{id:"climate",title:"Weather or Climate? Gift Sort",teks:"8.10A",mins:12,icon:"🎁",color:"#C0283F",
+ blurb:"Tell today’s conditions from long-term patterns.",
+ steps:[
+  {t:"brief",h:"Today’s sky vs. thirty years of skies",body:`
+   <p><span class="kw">Weather</span> is what the atmosphere is doing at one place, right now or over a few days: temperature, wind, clouds, rain, snow.</p>
+   <p><span class="kw">Climate</span> is the long-term pattern of weather in a region, usually averaged over 30 years or more.</p>
+   <div class="callout">A memory trick from the elves: weather is your mood today, climate is your personality.</div>
+   <p>On Christmas Day 2004, it snowed in Brownsville, Texas. That was <em>weather</em>. Brownsville’s mild, warm winters year after year are its <em>climate</em>.</p>
+   <p>The elves mixed up the gift tags. Sort each one.</p>`},
+  {t:"act",act:"sort"},
+  {t:"brief",h:"The ocean is Earth’s thermostat",body:`
+   <p>Because water heats and cools slowly, oceans soak up heat in summer and give it back in winter. That makes <span class="kw">coastal</span> places have smaller swings in temperature than <span class="kw">inland</span> places at the same latitude.</p>
+   <p>The graph shows the average monthly high for two towns at the same latitude. One sits on the coast and one is far inland. Can you tell which is which?</p>`},
+  {t:"act",act:"coast"},
+  {t:"quiz",qs:["c1","c2","c3","c4","c5"]},
+  {t:"note",prompt:"Elf field note: Describe today’s weather where you are. Then describe the climate of your part of Texas. Explain why one cold, snowy day does not change a place’s climate."}
+ ]},
+{id:"winds",title:"Global Wind Express",teks:"8.10B",mins:15,icon:"🌬️",color:"#3E9CC0",
+ blurb:"Ride Earth’s wind belts and the Coriolis curve.",
+ steps:[
+  {t:"brief",h:"Earth’s wind conveyor belts",body:`
+   <p>Uneven heating sets up giant loops of moving air called <span class="kw">convection cells</span>. Hot air rises at the equator (low pressure), spreads toward the poles, sinks near 30° latitude (high pressure), and flows back along the surface.</p>
+   <p>This creates belts of <span class="kw">prevailing winds</span> that blow the same general direction most of the time:</p>
+   <p>• <b>Trade winds</b> between 0° and 30°<br>• <b>Prevailing westerlies</b> between 30° and 60°<br>• <b>Polar easterlies</b> between 60° and 90°</p>
+   <div class="callout">Winds are named for the direction they come <em>from</em>. A westerly wind blows from the west toward the east.</div>`},
+  {t:"act",act:"belts"},
+  {t:"brief",h:"Why don’t winds blow in straight lines?",body:`
+   <p>Earth spins. As air (or a sleigh, or a snowball) travels over the spinning planet, its path seems to curve. This is the <span class="kw">Coriolis effect</span>.</p>
+   <div class="callout">Northern Hemisphere: moving things curve to the <b>right</b>. Southern Hemisphere: they curve to the <b>left</b>.</div>
+   <p>Santa wants to toss a snowball from the North Pole straight to Texas. Try it with Earth still, then with Earth spinning.</p>`},
+  {t:"act",act:"coriolis"},
+  {t:"brief",h:"How global winds steer Texas weather",body:`
+   <p>Most of the United States sits in the <span class="kw">prevailing westerlies</span>. High above them flows the <span class="kw">jet stream</span>, a fast river of air that also moves west to east. Together they steer storms and fronts across the country from west to east.</p>
+   <p>That’s why forecasters watch the weather in Arizona and New Mexico to see what’s coming to Texas in a day or two.</p>
+   <p>In winter, the jet stream often dips far south, letting frigid air from Canada spill into Texas. Meanwhile, southeast winds off the Gulf of Mexico carry warm, moist air inland. When these two meet, Texas weather gets exciting.</p>`},
+  {t:"quiz",qs:["w1","w2","w3","w4","w5","w6"]},
+  {t:"note",prompt:"Elf field note: Santa is flying from California to Texas. Explain which global winds help him, which way they blow, and how those same winds affect the weather that reaches Texas."}
+ ]},
+{id:"fronts",title:"Blue Norther Forecast",teks:"8.10B",mins:13,icon:"🧊",color:"#7CC4DE",
+ blurb:"Air masses collide over Texas on Christmas Eve.",
+ steps:[
+  {t:"brief",h:"Meet the air masses",body:`
+   <p>An <span class="kw">air mass</span> is a huge body of air that takes on the temperature and moisture of the place where it forms.</p>
+   <p>Two words describe it. <b>Continental</b> means it formed over land, so it’s dry. <b>Maritime</b> means it formed over water, so it’s moist. <b>Polar</b> means cold. <b>Tropical</b> means warm.</p>
+   <div class="callout">Four air masses take turns visiting Texas: continental polar from Canada, maritime polar from the northern oceans, maritime tropical from the Gulf of Mexico, and continental tropical from Mexico’s deserts.</div>`},
+  {t:"act",act:"airmass"},
+  {t:"brief",h:"Here comes a blue norther",body:`
+   <p>When two air masses meet, the boundary between them is a <span class="kw">front</span>.</p>
+   <p>In a <b>cold front</b>, heavy cold air plows under warm, moist air and shoves it upward. The rising air cools, its water vapor condenses, and clouds and thunderstorms can form along the front.</p>
+   <p>Texans call a powerful winter cold front a <b>blue norther</b>: a dark blue line of clouds on the northern horizon, then a sudden north wind and a temperature drop of 20 degrees or more in an hour or two.</p>
+   <p>Build the Christmas Eve forecast as a blue norther crashes into warm Gulf air.</p>`},
+  {t:"act",act:"front"},
+  {t:"quiz",qs:["f1","f2","f3","f4","f5"]},
+  {t:"note",prompt:"Elf field note: Write a 2–3 sentence Christmas Eve TV forecast for a Texas town as a cold front from Canada arrives. Name both air masses and describe the weather before and after the front."}
+ ]},
+{id:"storm",title:"The Storm Factory",teks:"8.10C",mins:17,icon:"🌀",color:"#1E6B4F",
+ blurb:"Build a hurricane from ocean currents and air masses.",
+ steps:[
+  {t:"brief",h:"The recipe for a tropical cyclone",body:`
+   <p>A <span class="kw">tropical cyclone</span> is a huge, spinning storm that forms over warm tropical oceans. Strong ones are called hurricanes or typhoons, depending on where they are.</p>
+   <p>The elves’ recipe needs every ingredient:</p>
+   <p>• <b>Warm ocean water</b>, at least about 26.5 °C (80 °F), deep enough to keep feeding the storm<br>
+   • <b>Warm, humid maritime tropical air</b> so lots of water evaporates<br>
+   • <b>Weak wind shear</b>, meaning winds high up don’t tear the storm apart<br>
+   • <b>Enough Coriolis effect</b> to start the spin, which only happens at least about 5° away from the equator</p>
+   <div class="callout">The engine: warm water evaporates, moist air rises, water vapor condenses and releases heat, the air rises faster, pressure at the center drops, and more air rushes in. In the Northern Hemisphere it spins counterclockwise.</div>
+   <p>Use the Storm Factory to build a major hurricane and to discover three ways a storm can fail.</p>`},
+  {t:"act",act:"builder"},
+  {t:"brief",h:"Same storm, different names",body:`
+   <p>Hurricanes, typhoons, and cyclones are the same kind of storm. The name depends on the ocean:</p>
+   <p>• <b>Hurricane</b>: Atlantic Ocean, Gulf of Mexico, Caribbean, and the eastern and central North Pacific<br>
+   • <b>Typhoon</b>: northwestern Pacific, near Japan, China, and the Philippines<br>
+   • <b>Cyclone</b>: Indian Ocean and the South Pacific, near India and Australia</p>
+   <p><span class="kw">Ocean currents</span> matter too. Warm currents, like the Loop Current in the Gulf of Mexico and the Gulf Stream, can supercharge a hurricane that crosses them. Cold currents and cool water weaken it.</p>
+   <div class="callout">Why won’t the elves see an Atlantic hurricane on Christmas? By December, the Atlantic and Gulf have cooled below hurricane temperature. The season officially runs June 1 to November 30. But the western Pacific stays warm, so typhoons can happen even in December.</div>`},
+  {t:"act",act:"basins"},
+  {t:"quiz",qs:["h1","h2","h3","h4","h5","h6","h7"]},
+  {t:"note",prompt:"Elf field note: Explain how warm ocean water and a maritime tropical air mass work together to build a hurricane. Use the words evaporate, condense, low pressure, and Coriolis."}
+ ]},
+{id:"sleigh",title:"Christmas Eve Launch",teks:"8.10A–C",mins:12,icon:"🛷",color:"#F2C14E",
+ blurb:"Fly the sleigh. Answer weather checkpoints to keep your tailwind.",steps:[]}
+];
+
+const Q = {
+ s1:{q:"Why is the North Pole so cold in late December?",o:["It is tilted away from the Sun, so it gets little or no direct sunlight","It is farther from the Sun than the equator is","Snow and ice create cold air on their own","The North Pole has no atmosphere to hold heat"],a:0,why:"Earth’s tilt, not its distance from the Sun, causes this. In late December the North Pole is in polar night, with no sunrise at all."},
+ s2:{q:"On December 21 at noon, which place receives the most solar energy per square meter?",o:["Chicago","Santa’s Workshop near the North Pole","The equator","South Texas"],a:2,why:"Near the equator the Sun is highest in the sky, so the beam is concentrated on a small area."},
+ s3:{q:"On a sunny afternoon at South Padre Island, which way does the surface wind usually blow?",o:["From the land out to the ocean","From the ocean toward the land","Straight up into the sky","There is never wind at the beach"],a:1,why:"Land heats faster, so warm air rises over land. Cooler, higher-pressure air over the water moves in. This is a sea breeze."},
+ s4:{q:"What provides the energy that makes ocean water evaporate in the water cycle?",o:["Earth’s magnetic field","The Moon’s gravity","Energy from the Sun","Wind from the North Pole"],a:2,why:"Solar energy drives evaporation, which moves water and energy from the hydrosphere into the atmosphere."},
+ s5:{q:"When water vapor condenses into cloud droplets, what happens to the air around it?",o:["It releases heat into the air, which can fuel storms","It absorbs heat and the air gets colder","Nothing happens to the energy","It turns into oxygen"],a:0,why:"Condensation releases the heat that evaporation stored. This latent heat powers thunderstorms and hurricanes."},
+ c1:{q:"Which statement best describes the difference between weather and climate?",o:["Weather happens on land, climate happens over oceans","Weather is short-term conditions; climate is the long-term average pattern","Climate changes every day; weather never changes","They mean exactly the same thing"],a:1,why:"Weather is now or over a few days. Climate is the pattern averaged over about 30 years or more."},
+ c2:{q:"Two towns are at the same latitude. One is on the coast, one is far inland. Which is most likely true?",o:["The coastal town has hotter summers and colder winters","Both towns have exactly the same temperatures","The coastal town has a smaller yearly temperature range","The inland town has a smaller yearly temperature range"],a:2,why:"The ocean heats and cools slowly, so it keeps coastal temperatures milder all year."},
+ c3:{q:"Which part of the Earth system stores huge amounts of heat and releases it slowly?",o:["The hydrosphere (oceans)","The atmosphere","Sand on the beach","Clouds"],a:0,why:"Water can absorb a lot of heat before its temperature rises, so oceans act like Earth’s heat battery."},
+ c4:{q:"Elf Jingle says: “It snowed in Brownsville on Christmas 2004, so Brownsville has a snowy climate.” What’s wrong?",o:["Nothing, Jingle is correct","Snow can’t fall in Texas","One snow day is weather; climate is the long-term pattern","Climate is only measured in summer"],a:2,why:"A single event is weather. Brownsville’s climate is its usual pattern of mild winters."},
+ c5:{q:"Which is a climate statement?",o:["A cold front will hit tonight","December in Houston averages a high in the mid-60s °F","It’s raining at the reindeer barn right now","Tomorrow has a 40% chance of rain"],a:1,why:"An average over many years describes climate."},
+ w1:{q:"In the Northern Hemisphere, the Coriolis effect makes moving air curve…",o:["To the left","To the right","Straight up","It doesn’t affect air"],a:1,why:"Earth’s spin makes moving objects curve to the right in the Northern Hemisphere and to the left in the Southern Hemisphere."},
+ w2:{q:"Most of the United States lies in which wind belt?",o:["Trade winds","Polar easterlies","Prevailing westerlies","Doldrums"],a:2,why:"The prevailing westerlies blow between about 30° and 60° latitude, covering most of the U.S."},
+ w3:{q:"A storm system is over New Mexico on Monday. Where is it most likely by Wednesday?",o:["Moving east toward Texas and Oklahoma","Moving west toward California","Staying in New Mexico forever","Moving south to the equator"],a:0,why:"The westerlies and the jet stream steer most U.S. weather from west to east."},
+ w4:{q:"Why does air rise near the equator?",o:["The equator has more gravity","Strong sunlight heats the air, so it becomes less dense and rises","Cold air always rises","Ocean waves push it up"],a:1,why:"Intense heating makes warm, less dense air rise, creating a belt of low pressure."},
+ w5:{q:"Santa is flying from California to Florida. Which high-altitude wind gives him a tailwind?",o:["The jet stream, flowing west to east","The trade winds, flowing east to west","Polar easterlies","There are no winds that high"],a:0,why:"The jet stream flows generally from west to east across the U.S."},
+ w6:{q:"The trade winds in the Northern Hemisphere blow…",o:["From the northeast toward the equator","From the southwest toward the North Pole","From the west toward the east","Only during summer"],a:0,why:"Air flows from the 30° high-pressure belt toward the equator and curves right, so it comes from the northeast."},
+ f1:{q:"An air mass that forms over the Gulf of Mexico is…",o:["Continental polar: cold and dry","Maritime tropical: warm and humid","Continental tropical: hot and dry","Maritime polar: cold and moist"],a:1,why:"Maritime means over water (moist). Tropical means warm."},
+ f2:{q:"After a blue norther passes through Texas, what usually happens?",o:["Temperatures rise and winds come from the south","Temperatures drop quickly and winds shift to come from the north","Nothing changes","A hurricane forms"],a:1,why:"Cold, dense continental polar air replaces the warm air, and the wind shifts to the north."},
+ f3:{q:"Why do storms often form along a cold front?",o:["Cold air pushes warm, moist air upward, so it cools and condenses","Cold air contains more water vapor","Fronts block sunlight","Warm air sinks and creates rain"],a:0,why:"Rising warm, moist air cools, its water vapor condenses, and clouds and storms build."},
+ f4:{q:"Continental tropical air from Mexico’s deserts would bring Texas…",o:["Cold, snowy weather","Hot, dry weather","Cool, foggy weather","Warm, rainy weather"],a:1,why:"Continental means dry. Tropical means warm."},
+ f5:{q:"What steers air masses and fronts across the United States?",o:["Ocean tides","The jet stream and prevailing westerlies","The trade winds","The Moon"],a:1,why:"High-level winds like the jet stream move weather systems generally from west to east."},
+ h1:{q:"About how warm must ocean water be for a hurricane to form?",o:["10 °C (50 °F)","18 °C (64 °F)","About 26.5 °C (80 °F) or warmer","It doesn’t matter"],a:2,why:"Below about 26.5 °C, the ocean can’t supply enough heat and moisture."},
+ h2:{q:"Why don’t hurricanes form right on the equator?",o:["The water is too cold there","The Coriolis effect is too weak to start the spin","There is no wind at the equator","The Sun is too weak"],a:1,why:"The Coriolis effect is nearly zero at the equator, so storms can’t start spinning."},
+ h3:{q:"A strong tropical cyclone near the Philippines and Japan is called a…",o:["Hurricane","Typhoon","Tornado","Blizzard"],a:1,why:"In the northwestern Pacific, these storms are called typhoons."},
+ h4:{q:"Why does a hurricane weaken after it moves over land?",o:["Land is too bumpy","It loses its supply of warm, moist ocean air","The Coriolis effect stops on land","Land has more gravity"],a:1,why:"Without warm water to evaporate, the storm’s heat engine runs out of fuel."},
+ h5:{q:"A hurricane crosses the warm Loop Current in the Gulf of Mexico. What will most likely happen?",o:["It strengthens","It stops spinning","It turns into a blizzard","It disappears instantly"],a:0,why:"Warm currents add extra heat and moisture, which can make the storm stronger."},
+ h6:{q:"Where does a hurricane get most of its energy?",o:["Lightning","Heat released when water vapor from the warm ocean condenses","The Moon’s gravity","Cold air from the North Pole"],a:1,why:"Evaporation stores energy; condensation releases it and powers the storm."},
+ h7:{q:"Why is an Atlantic hurricane very unlikely on Christmas Day?",o:["Hurricanes are illegal in December","By December the ocean has cooled below hurricane temperatures","Santa scares them away","The Coriolis effect turns off in winter"],a:1,why:"The water has cooled by winter. The Atlantic hurricane season ends November 30."}
+};
+const SLEIGH_Q = {
+ k1:{q:"Hurricanes get their energy from…",o:["Warm ocean water and condensing water vapor","Cold polar air","Earthquakes"],a:0,why:"Warm water evaporates; condensation releases heat that powers the storm."},
+ k2:{q:"“December in Dallas averages a high near 58 °F.” This describes…",o:["Weather","Climate","A front"],a:1,why:"A long-term average is climate."},
+ k3:{q:"Most U.S. weather moves…",o:["East to west","West to east","North to south only"],a:1,why:"The westerlies and jet stream steer weather west to east."},
+ k4:{q:"In the Northern Hemisphere, moving air curves…",o:["Right","Left","Not at all"],a:0,why:"That’s the Coriolis effect."},
+ k5:{q:"Which heats up faster in sunlight?",o:["Ocean water","Land"],a:1,why:"Land heats and cools faster than water."},
+ k6:{q:"Warm, humid air from the Gulf of Mexico is called…",o:["Continental polar","Maritime tropical","Continental tropical"],a:1,why:"Maritime = moist, tropical = warm."},
+ k7:{q:"A tropical cyclone near Japan is called a…",o:["Typhoon","Hurricane","Cyclone"],a:0,why:"Northwest Pacific storms are typhoons."},
+ k8:{q:"A hurricane weakens when it moves over…",o:["Warm ocean water","Land or cool water","The Loop Current"],a:1,why:"It loses its warm, moist fuel."},
+ k9:{q:"Strong heating at the equator causes air to…",o:["Rise, making low pressure","Sink, making high pressure","Freeze"],a:0,why:"Warm, less dense air rises."},
+ k10:{q:"Right after a cold front passes Texas, winds usually come from the…",o:["South","North","East"],a:1,why:"Cold air from Canada pours in from the north."},
+ k11:{q:"Hurricanes can’t form right at the equator because…",o:["The water is cold","The Coriolis effect is too weak","There’s no sunlight"],a:1,why:"No Coriolis means no spin."},
+ k12:{q:"Sunlight is most concentrated where it hits the ground…",o:["At a low, slanted angle","Most directly, closest to straight down","At night"],a:1,why:"Direct rays pack energy into a smaller area."}
+};
+
+/* ===================== HELPERS ===================== */
+function wsDone(id){return !!S.done[id];}
+function wsUnlocked(i){return i===0 || wsDone(W[i-1].id);}
+function countDone(){return W.filter(w=>S.done[w.id]).length;}
+function firstTryStats(){const ks=Object.keys(S.quiz);const r=ks.filter(k=>S.quiz[k].first).length;return {n:ks.length,r};}
+function fmtTime(ms){const m=Math.round(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} hr ${m%60} min`;}
+
+function treeSVG(){
+  const spots=[[130,78],[104,120],[156,124],[86,168],[130,160],[176,170]];
+  let orn="";
+  W.forEach((w,i)=>{const [x,y]=spots[i];const d=S.done[w.id];
+    orn+=d?`<g><circle cx="${x}" cy="${y}" r="13" fill="${w.color}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="13" text-anchor="middle">${w.icon}</text></g>`
+          :`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>`;});
+  const all=countDone()===W.length;
+  return `<svg viewBox="0 0 260 250" role="img" aria-label="Christmas tree with ${countDone()} of ${W.length} ornaments">
+   <polygon points="130,30 60,140 90,140 40,210 220,210 170,140 200,140" fill="var(--pine)"/>
+   <rect x="117" y="210" width="26" height="28" rx="3" fill="#7A4A2A"/>
+   <polygon points="130,6 136,22 153,22 139,32 144,48 130,38 116,48 121,32 107,22 124,22" fill="${all?"#F2C14E":"none"}" stroke="#F2C14E" stroke-width="2"/>
+   ${orn}</svg>`;
+}
+
+function overlay(html,onClose){
+  const o=document.createElement("div");o.className="overlay";o.innerHTML=`<div class="panel" role="dialog" aria-modal="true">${html}<div class="btnrow" style="justify-content:center"><button class="btn primary" id="ovOk">Continue</button></div></div>`;
+  document.body.appendChild(o);const b=o.querySelector("#ovOk");b.focus();
+  b.onclick=()=>{o.remove();onClose&&onClose();};
+}
+
+/* ===================== VIEWS ===================== */
+function renderStart(){
+  const back = !!S.name;
+  view.innerHTML=`
+  <section class="panel">
+   <div class="hero">
+    <div>
+     <h1>Santa’s sleigh is grounded.</h1>
+     <p class="lede">The elves’ weather forecast is broken, and Santa won’t take off on Christmas Eve without one. Fix five weather workshops, earn an ornament at each, then fly the sleigh through the storm.</p>
+     ${back?`<p><b>Welcome back, ${esc(S.name)}.</b> Your progress is saved on this account.</p>
+       <div class="btnrow"><button class="btn primary" id="cont">Continue the mission</button></div>
+       <p class="small muted">Not ${esc(S.name)}? Ask your teacher to use “Reset for the next student” on the map.</p>`
+     :`<label class="field">First name and last initial<input type="text" id="nm" maxlength="40" autocomplete="off"></label>
+       <label class="field">Class period<input type="text" id="pd" maxlength="12" autocomplete="off"></label>
+       <div class="btnrow"><button class="btn primary" id="go">Start the mission</button></div>
+       <p class="status no" id="err" hidden>Type your name and class period to start.</p>`}
+    </div>
+    <div aria-hidden="true">${heroArt()}</div>
+   </div>
+   <details class="teacher"><summary>For teachers</summary>
+    <p>Covers Texas Science TEKS 8.10A (Sun, hydrosphere, and atmosphere driving weather and climate), 8.10B (global atmospheric patterns and local weather), and 8.10C (ocean currents and air masses producing tropical cyclones). Plan on about 90 minutes: five workshops of 12–17 minutes each and a 12-minute sleigh run.</p>
+    <p>Students must answer each question correctly to move on; the report records whether they got it on the first try. Each workshop ends with a written field note. Progress saves automatically in this browser, so students can finish over two class periods. At the end, students download a report (an .html file that opens in any browser), and you can reset the page from the map for the next student.</p>
+   </details>
+  </section>`;
+  if(back){document.getElementById("cont").onclick=()=>go("hub");}
+  else{document.getElementById("go").onclick=()=>{
+    const n=document.getElementById("nm").value.trim(),p=document.getElementById("pd").value.trim();
+    if(!n||!p){document.getElementById("err").hidden=false;return;}
+    S.name=n;S.period=p;S.startedAt=new Date().toISOString();save();go("hub");};}
+}
+function heroArt(){
+  return `<svg viewBox="0 0 320 240">
+   <rect width="320" height="240" rx="18" fill="var(--sky)"/>
+   <circle cx="262" cy="52" r="22" fill="#F2C14E" opacity=".9"/>
+   <path d="M0 196 Q80 170 160 190 T320 180 V240 H0Z" fill="#fff" opacity=".9"/>
+   <g transform="translate(70,98) rotate(-8)">
+    <path d="M0 40 L70 40 Q82 40 82 26 L82 14 L60 14 L56 28 L8 28 Z" fill="var(--berry)"/>
+    <path d="M-6 50 H86 Q96 50 96 42" stroke="#F2C14E" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <rect x="18" y="8" width="18" height="20" fill="var(--pine)"/><rect x="38" y="14" width="14" height="14" fill="#F2C14E"/>
+    <line x1="82" y1="26" x2="126" y2="16" stroke="var(--muted)" stroke-width="2"/>
+    <ellipse cx="140" cy="16" rx="18" ry="9" fill="#8A5A36"/><circle cx="158" cy="8" r="7" fill="#8A5A36"/>
+    <circle cx="165" cy="9" r="3" fill="#E0283B"/>
+    <path d="M154 2 l-4 -10 M154 2 l4 -9 M150 -6 l-5 -2 M157 -5 l5 -3" stroke="#6B4423" stroke-width="2" fill="none"/>
+    <path d="M128 24 v12 M148 24 v12" stroke="#6B4423" stroke-width="3"/>
+   </g>
+   <g fill="var(--ice)"><path d="M40 60 q10 -14 24 -6 q14 -8 22 6 q10 2 6 12 h-54 q-8 -8 2 -12z" opacity=".8"/></g>
+   <text x="200" y="128" font-family="Lilita One, sans-serif" font-size="40" fill="var(--berry)" opacity=".9">🌀</text>
+  </svg>`;
+}
+
+function renderHub(){
+  const st=firstTryStats();
+  view.innerHTML=`
+  <div class="hub">
+   <section class="panel">
+    <h2>The flight route</h2>
+    <p class="muted">Finish each stop to unlock the next. About 90 minutes total.</p>
+    <ol class="route">
+     ${W.map((w,i)=>{const d=wsDone(w.id),u=wsUnlocked(i);
+       const cls=d?"done":(u?"open":"locked");
+       return `<li class="stop ${cls}"><span class="num">${d?"✓":i+1}</span>
+        <button class="card" data-i="${i}" ${u?"":"disabled aria-disabled=\"true\""}>
+         <span class="t">${w.icon} ${w.title}</span>
+         <span class="meta"><span class="tag">TEKS ${w.teks}</span>about ${w.mins} min${d?" · completed":""}${u||d?"":" · locked"}</span><br>
+         <span class="small">${w.blurb}</span></button></li>`;}).join("")}
+    </ol>
+   </section>
+   <aside>
+    <section class="panel treebox">
+     <h3>${esc(S.name)}’s tree</h3>
+     ${treeSVG()}
+     <p><b>${countDone()} of ${W.length}</b> ornaments earned</p>
+     ${st.n?`<p class="small muted">${st.r} of ${st.n} questions right on the first try</p>`:""}
+     ${countDone()===W.length?`<div class="btnrow" style="justify-content:center"><button class="btn green" id="cert">See my certificate</button></div>`:""}
+    </section>
+    <section class="panel">
+     <h3>Save your work</h3>
+     <p class="small">Your progress saves automatically in this browser. Download a report any time to turn in.</p>
+     <div class="btnrow"><button class="btn" id="dl">Download my report</button></div>
+     <p class="small status" id="dlmsg"></p>
+     <details class="teacher"><summary>Teacher tools</summary>
+      <p class="small">Clears this student’s progress so the next student can start fresh. Download the report first.</p>
+      <button class="btn" id="reset">Reset for the next student</button>
+     </details>
+    </section>
+   </aside>
+  </div>`;
+  view.querySelectorAll(".card[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!wsUnlocked(i))return;W[i].id==="sleigh"?go("sleigh"):go("ws",i);});
+  document.getElementById("dl").onclick=downloadReport;
+  document.getElementById("reset").onclick=doReset;
+  const c=document.getElementById("cert");if(c)c.onclick=()=>go("finish");
+}
+async function downloadReport(){
+  const m=document.getElementById("dlmsg");
+  const fname=`weather-desk-${(S.name||"student").replace(/[^a-z0-9]+/gi,"-")}-p${(S.period||"").replace(/[^a-z0-9]+/gi,"")}.html`;
+  const r=await saveFile(fname,buildReport());
+  if(m){m.className="small status "+(r==="saved"?"ok":"no");m.textContent=r==="saved"?"Report downloaded. Turn it in the way your teacher asked.":"Download canceled. Try again when you’re ready.";}
+}
+async function downloadAndReset(){
+  const m=document.getElementById("dlmsg");
+  const who=S.name;
+  const fname=`weather-desk-${(S.name||"student").replace(/[^a-z0-9]+/gi,"-")}-p${(S.period||"").replace(/[^a-z0-9]+/gi,"")}.html`;
+  const report=buildReport();
+  const r=await saveFile(fname,report);
+  if(r!=="saved"){if(m){m.className="small status no";m.textContent="Download canceled, so nothing was reset. Click the button again when you’re ready.";}return;}
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=fresh();save();paintSpirit();
+  overlay(`<div style="font-size:3rem">🎄</div><h2>Great work, ${esc(who)}!</h2><p>Your report <b>${esc(fname)}</b> is in your Downloads. The page has been reset for the next class.</p><p class="small muted">Don’t see the file? Click below to download it again before you leave.</p><div class="btnrow" style="justify-content:center"><button class="btn" id="dlAgain">Download again</button></div>`,()=>go("start"));
+  const b=document.getElementById("dlAgain");if(b)b.onclick=()=>saveFile(fname,report);
+}
+function doReset(){
+  if(!confirm("Erase all progress on this page so the next student can start? Make sure the report was downloaded first."))return;
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=fresh();save();paintSpirit();go("start");
+}
+
+/* ---------- workshop ---------- */
+let curW=0;
+function renderWS(i){
+  curW=i;const w=W[i];
+  let si=Math.min(S.prog[w.id]||0,w.steps.length-1);
+  view.innerHTML=`
+   <div class="wshead"><button class="btn" id="toMap">← Map</button><h2 style="margin:0">${w.icon} ${w.title}</h2><span class="tag">TEKS ${w.teks}</span></div>
+   <div class="dots" id="dots"></div>
+   <section class="panel" id="stepbox"></section>
+   <div class="navrow"><button class="btn" id="prevB">Back</button><button class="btn primary" id="nextB">Next</button></div>`;
+  document.getElementById("toMap").onclick=()=>go("hub");
+  const box=document.getElementById("stepbox"),nextB=document.getElementById("nextB"),prevB=document.getElementById("prevB");
+  function complete(st){
+    if(st.t==="brief")return true;
+    if(st.t==="act")return !!S.acts[st.act];
+    if(st.t==="quiz")return st.qs.every(k=>S.quiz[k]&&S.quiz[k].done);
+    if(st.t==="note"){const v=(S.notes[w.id]||"").trim();return v.split(/\s+/).length>=12;}
+  }
+  function refreshNext(){const st=w.steps[si];nextB.disabled=!complete(st);nextB.textContent=si===w.steps.length-1?(wsDone(w.id)?"Back to the map":"Finish workshop"):"Next";}
+  function show(){
+    S.prog[w.id]=si;save();
+    document.getElementById("dots").innerHTML=w.steps.map((_,k)=>`<span class="dot ${k===si?"on":k<si?"past":""}"></span>`).join("")+`<span class="small muted" style="margin-left:6px">Step ${si+1} of ${w.steps.length}</span>`;
+    prevB.disabled=si===0;
+    const st=w.steps[si];box.innerHTML="";
+    if(st.t==="brief"){box.innerHTML=`<div class="brief"><h3>${st.h}</h3>${st.body}</div>`;}
+    else if(st.t==="act"){ACTS[st.act](box,()=>{if(!S.acts[st.act]){S.acts[st.act]=true;addSpirit(50);}save();refreshNext();});}
+    else if(st.t==="quiz"){box.innerHTML=`<h3>Forecast check</h3><p class="muted small">Get each one right to keep going. First-try answers earn the most spirit.</p><div id="qs"></div>`;
+      const qs=box.querySelector("#qs");st.qs.forEach(k=>{const d=document.createElement("div");qs.appendChild(d);renderQuestion(d,Q[k],k,()=>refreshNext());});}
+    else if(st.t==="note"){box.innerHTML=`<h3>Field note</h3><p>${st.prompt}</p><textarea id="nt" aria-label="Your field note"></textarea><p class="small muted" id="wc"></p>`;
+      const ta=box.querySelector("#nt"),wc=box.querySelector("#wc");ta.value=S.notes[w.id]||"";
+      const upd=()=>{S.notes[w.id]=ta.value;save();const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=n>=12?`${n} words. Nice detail.`:`${n} words. Write at least 12 words to finish.`;refreshNext();};
+      ta.oninput=upd;upd();}
+    refreshNext();window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"});
+  }
+  prevB.onclick=()=>{if(si>0){si--;show();}};
+  nextB.onclick=()=>{
+    if(nextB.disabled)return;
+    if(si<w.steps.length-1){si++;show();return;}
+    if(!wsDone(w.id)){S.done[w.id]=true;addSpirit(200);save();
+      overlay(`<div style="font-size:3rem">${w.icon}</div><h2>Ornament earned!</h2><p>The ${w.title} ornament is on your tree. +200 Christmas Spirit.</p>`,()=>go("hub"));}
+    else go("hub");
+  };
+  show();
+}
+
+function renderQuestion(el,q,id,onDone,opts={}){
+  const rec=S.quiz[id]||(S.quiz[id]={first:null,tries:0,done:false});
+  const order=shuffle(q.o.map((t,k)=>k));
+  el.innerHTML=`<div class="q"><div class="prompt">${q.q}</div><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`;
+  const fb=el.querySelector(".fb"),btns=[...el.querySelectorAll(".opt")];
+  function lock(){btns.forEach(b=>{b.disabled=true;if(+b.dataset.k===q.a)b.classList.add("right");});fb.className="fb show ok";fb.innerHTML=`<b>Correct!</b> ${q.why}`;}
+  if(rec.done&&!opts.fresh){lock();onDone&&onDone(rec.first);return;}
+  btns.forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k;rec.tries++;
+    if(rec.first===null)rec.first=(k===q.a);
+    if(k===q.a){rec.done=true;addSpirit(rec.tries===1?100:40);lock();save();onDone&&onDone(rec.tries===1);}
+    else{b.classList.add("wrong");b.disabled=true;fb.className="fb show no";fb.innerHTML=`<b>Not quite.</b> Reread the briefing and try another answer.`;save();}
+  });
+}
+
+/* ===================== ACTIVITIES ===================== */
+const ACTS={};
+
+ACTS.beam=(el,done)=>{
+  const L=[{n:"Equator (0°)",lat:0},{n:"South Texas (26°N)",lat:26},{n:"Chicago (42°N)",lat:42},{n:"Santa’s Workshop (85°N)",lat:85}];
+  const seen=new Set(S.acts.beamSeen||[]);
+  el.innerHTML=`<h3>Beam spreader: noon on December 21</h3><p class="small muted">Click each place. The beam is the same size every time. Watch how much ground it covers.</p>
+   <div class="actgrid"><div><div class="btnrow" id="locs"></div><svg viewBox="0 0 400 230" class="viz" id="bs" role="img" aria-label="Sunlight beam hitting the ground"></svg></div>
+   <div class="readout" id="br"><p>Pick a place to aim the sunlight.</p></div></div><p class="status" id="bp"></p>`;
+  const locs=el.querySelector("#locs"),svg=el.querySelector("#bs"),rd=el.querySelector("#br"),bp=el.querySelector("#bp");
+  L.forEach((l,k)=>{const b=document.createElement("button");b.className="pill"+(seen.has(k)?" seen":"");b.textContent=l.n;b.onclick=()=>draw(k);locs.appendChild(b);});
+  function draw(k){
+    [...locs.children].forEach((b,j)=>b.classList.toggle("sel",j===k));
+    const alt=90-(L[k].lat+23.4);
+    if(alt<=0){
+      svg.innerHTML=`<rect width="400" height="230" fill="#0E1E3D"/><g fill="#fff">${Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%170}" r="${i%3?1:1.8}"/>`).join("")}</g>
+       <rect y="190" width="400" height="40" fill="#E8F1F6"/><text x="200" y="110" fill="#F2C14E" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22">Polar night: no sunrise today</text>`;
+      rd.innerHTML=`<p><b>${L[k].n}</b></p><p>Noon Sun height: <b>below the horizon</b></p><div class="big">0%</div><p>sunlight energy per square meter</p><p class="small">The Sun never rises here in late December. That’s why the North Pole is so frigid.</p>`;
+    }else{
+      const r=alt*Math.PI/180,w=50,Ln=Math.min(w/Math.sin(r),380),x0=200-Ln/2,x1=200+Ln/2,c=Math.cos(r),s=Math.sin(r),D=260;
+      const sx=200-c*165,sy=190-s*165;
+      svg.innerHTML=`<rect width="400" height="230" fill="var(--sky)"/>
+       <polygon points="${x0},190 ${x1},190 ${x1-c*D},${190-s*D} ${x0-c*D},${190-s*D}" fill="#F2C14E" opacity=".55"/>
+       <rect y="190" width="400" height="40" fill="var(--ground)"/><rect x="${x0}" y="186" width="${Ln}" height="8" fill="#E0283B"/>
+       <circle cx="${sx}" cy="${sy}" r="16" fill="#F2C14E"/>
+       <text x="200" y="216" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">beam covers ${Math.round(Ln)} units of ground</text>`;
+      const e=Math.round(Math.sin(r)*100);
+      rd.innerHTML=`<p><b>${L[k].n}</b></p><p>Noon Sun height: <b>${alt.toFixed(1)}°</b> above the horizon</p><div class="big">${e}%</div><p>sunlight energy per square meter (compared to the Sun straight overhead)</p><p class="small">${e>80?"Steep, direct rays: energy is concentrated.":"Low, slanted rays: the same energy spreads over more ground."}</p>`;
+    }
+    seen.add(k);S.acts.beamSeen=[...seen];save();locs.children[k].classList.add("seen");
+    if(seen.size===L.length){bp.className="status ok";bp.textContent="You tested all four places. The farther from the equator in December, the weaker the sunlight.";done();}
+    else{bp.className="status";bp.textContent=`${seen.size} of 4 places tested.`;}
+  }
+  if(seen.size===L.length){bp.className="status ok";bp.textContent="All four places tested.";done();}
+};
+
+ACTS.breeze=(el,done)=>{
+  const seen=new Set(S.acts.breezeSeen||[]);
+  el.innerHTML=`<h3>Sea breeze, land breeze</h3><p class="small muted">Switch between afternoon and night. Watch which way the air moves.</p>
+   <div class="btnrow"><button class="pill" data-m="day">☀️ 2:00 p.m.</button><button class="pill" data-m="night">🌙 2:00 a.m.</button></div>
+   <div class="actgrid"><svg viewBox="0 0 400 230" class="viz" id="bz" role="img" aria-label="Air circulation between land and sea"></svg><div class="readout" id="bzr"><p>Pick a time of day.</p></div></div><p class="status" id="bzp"></p>`;
+  const svg=el.querySelector("#bz"),rd=el.querySelector("#bzr"),bp=el.querySelector("#bzp"),pills=[...el.querySelectorAll(".pill")];
+  pills.forEach(p=>{if(seen.has(p.dataset.m))p.classList.add("seen");p.onclick=()=>draw(p.dataset.m);});
+  function draw(m){
+    pills.forEach(p=>p.classList.toggle("sel",p.dataset.m===m));
+    const day=m==="day";
+    const arrows=day
+      ?`<path class="flow" d="M290 168 H120" /><path class="flow" d="M100 160 V70"/><path class="flow" d="M120 52 H290"/><path class="flow" d="M310 70 V150"/>`
+      :`<path class="flow" d="M110 168 H280" /><path class="flow" d="M300 160 V70"/><path class="flow" d="M280 52 H110"/><path class="flow" d="M90 70 V150"/>`;
+    svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${day?"#B8243B":"#3E9CC0"}"/></marker></defs>
+     <rect width="400" height="230" fill="${day?"var(--sky)":"#0E1E3D"}"/>
+     <rect y="180" width="200" height="50" fill="${day?"#C9A46B":"#7D6A4E"}"/><rect x="200" y="186" width="200" height="44" fill="var(--sea)"/>
+     <text x="100" y="212" text-anchor="middle" font-weight="800" fill="#fff" font-size="14">LAND ${day?"(hot)":"(cooled off)"}</text>
+     <text x="300" y="212" text-anchor="middle" font-weight="800" fill="#fff" font-size="14">GULF ${day?"(cooler)":"(still warm)"}</text>
+     <circle cx="${day?360:40}" cy="30" r="14" fill="${day?"#F2C14E":"#E8F1F6"}"/>
+     <g stroke="${day?"#B8243B":"#3E9CC0"}" stroke-width="5" fill="none" marker-end="url(#ah)">${arrows}</g>
+     <text x="${day?100:300}" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="${day?"var(--ink)":"#fff"}" transform="translate(${day?-30:30},0)">rising warm air</text>`;
+    rd.innerHTML=day
+     ?`<p><b>Sea breeze (afternoon)</b></p><p>Land heats faster than water. Warm air over the land rises, creating <b>low pressure</b>. Cooler air over the Gulf has <b>higher pressure</b>, so it flows <b>from the sea onto the land</b>.</p>`
+     :`<p><b>Land breeze (night)</b></p><p>Land cools faster than water. Now the Gulf is warmer, so air rises over the water. Cooler air flows <b>from the land out to sea</b>.</p>`;
+    seen.add(m);S.acts.breezeSeen=[...seen];save();pills.find(p=>p.dataset.m===m).classList.add("seen");
+    if(seen.size===2){bp.className="status ok";bp.textContent="You saw both. The wind flips because land and water heat and cool at different speeds.";done();}
+    else{bp.className="status";bp.textContent="Now try the other time of day.";}
+  }
+  if(seen.size===2){bp.className="status ok";bp.textContent="Both times explored.";done();}
+};
+
+ACTS.cycle=(el,done)=>{
+  const steps=["Sunlight warms the ocean’s surface","Water evaporates into invisible water vapor","Warm, moist air rises and cools","Water vapor condenses into cloud droplets and releases heat","Precipitation falls back to land and ocean"];
+  let placed=S.acts.cycle?steps.length:0;
+  el.innerHTML=`<h3>Order the water cycle</h3><p class="small muted">Click the steps in the order they happen, starting with the Sun.</p>
+   <div class="actgrid"><div class="seq" id="pool"></div><div class="readout"><p><b>Your cycle</b></p><ol id="done"></ol></div></div><p class="status" id="cp"></p>`;
+  const pool=el.querySelector("#pool"),dn=el.querySelector("#done"),cp=el.querySelector("#cp");
+  function paint(){
+    dn.innerHTML=steps.slice(0,placed).map(s=>`<li>${s}</li>`).join("");
+    if(placed===steps.length){pool.innerHTML="";cp.className="status ok";cp.textContent="The Sun powers every step. Energy moves from the ocean to the air.";done();}
+  }
+  shuffle(steps).forEach(s=>{const b=document.createElement("button");b.className="seqitem";b.textContent=s;
+    b.onclick=()=>{if(s===steps[placed]){placed++;b.remove();paint();}else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");cp.className="status no";cp.textContent="Not next. What has to happen first?";}};
+    pool.appendChild(b);});
+  paint();
+};
+
+ACTS.sort=(el,done)=>{
+  const cards=[["It’s 41 °F and drizzly on Christmas morning.","W"],["The North Pole averages below −30 °F in winter.","C"],["A snowstorm buried the elves’ village last night.","W"],["Over the last 30 years, South Texas has usually had mild winters.","C"],["Tomorrow’s forecast: 20% chance of rain.","W"],["Antarctica is the driest continent on Earth.","C"],["A cold front will drop temperatures 25 degrees by tonight.","W"],["Houston gets about 50 inches of rain in a typical year.","C"],["Right now, wind gusts are 30 mph at the reindeer barn.","W"],["Coastal cities usually have milder winters than inland cities at the same latitude.","C"]];
+  const ok=new Set(S.acts.sortOk||[]);
+  el.innerHTML=`<h3>Sort the gift tags</h3><p class="small muted">Is each tag about weather or climate?</p><div class="sortgrid" id="sg"></div><p class="status" id="sp"></p>`;
+  const sg=el.querySelector("#sg"),sp=el.querySelector("#sp");
+  cards.forEach(([t,a],k)=>{const d=document.createElement("div");d.className="gift"+(ok.has(k)?" ok":"");
+    d.innerHTML=`<p>${t}</p><div class="btnrow"><button class="btn" data-v="W">Weather</button><button class="btn" data-v="C">Climate</button></div><div class="small status"></div>`;
+    const msg=d.querySelector(".status");
+    if(ok.has(k)){d.querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.v===a)b.classList.add("green");});msg.className="small status ok";msg.textContent="Sorted!";}
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      if(b.dataset.v===a){ok.add(k);S.acts.sortOk=[...ok];save();d.classList.add("ok");d.querySelectorAll("button").forEach(x=>x.disabled=true);b.classList.add("green");msg.className="small status ok";msg.textContent=a==="W"?"Weather: a specific time and place.":"Climate: a long-term pattern.";check();}
+      else{msg.className="small status no";msg.textContent=a==="W"?"Is this happening at one moment, or over many years?":"Is this one day, or an average over many years?";}
+    });sg.appendChild(d);});
+  function check(){sp.className="status"+(ok.size===cards.length?" ok":"");sp.textContent=ok.size===cards.length?"All tags sorted. The elves can wrap the gifts!":`${ok.size} of ${cards.length} sorted.`;if(ok.size===cards.length)done();}
+  check();
+};
+
+ACTS.coast=(el,done)=>{
+  const A=[46,50,59,67,75,83,87,86,79,68,57,48],B=[55,56,60,65,71,77,80,81,78,72,64,57],M="JFMAMJJASOND";
+  const X=k=>40+k*30,Y=t=>200-(t-40)*3;
+  const pl=d=>d.map((t,k)=>`${X(k)},${Y(t)}`).join(" ");
+  el.innerHTML=`<h3>Which town is on the coast?</h3>
+   <div class="actgrid"><svg viewBox="0 0 400 230" class="viz" role="img" aria-label="Average monthly high temperatures for Town A and Town B">
+    ${[50,60,70,80,90].map(t=>`<line x1="34" x2="380" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="28" y="${Y(t)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${t}°</text>`).join("")}
+    ${[...M].map((m,k)=>`<text x="${X(k)}" y="222" font-size="11" text-anchor="middle" fill="var(--muted)">${m}</text>`).join("")}
+    <polyline points="${pl(A)}" fill="none" stroke="#B8243B" stroke-width="4"/><polyline points="${pl(B)}" fill="none" stroke="#3E9CC0" stroke-width="4" stroke-dasharray="8 5"/>
+    <text x="200" y="20" font-size="13" text-anchor="middle" fill="var(--ink)" font-weight="800"><tspan fill="#B8243B">━ Town A</tspan>   <tspan fill="#3E9CC0">╍ Town B</tspan>   (average high, °F)</text>
+   </svg>
+   <div class="readout"><p>Town A ranges from 46° to 87°.<br>Town B ranges from 55° to 81°.</p>
+    <div class="btnrow"><button class="btn" data-v="A">Town A is coastal</button><button class="btn" data-v="B">Town B is coastal</button></div><p class="status" id="cs"></p></div></div>`;
+  const cs=el.querySelector("#cs");
+  const win=()=>{cs.className="status ok";cs.innerHTML="Right! Town B swings only 26 degrees all year; Town A swings 41. The ocean keeps Town B’s summers cooler and winters warmer.";el.querySelectorAll("[data-v]").forEach(b=>b.disabled=true);done();};
+  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v==="B")win();else{cs.className="status no";cs.textContent="Look at the range. Water heats and cools slowly. Which town has smaller swings?";}});
+  if(S.acts.coast)win();
+};
+
+ACTS.belts=(el,done)=>{
+  const opts=["Pick a direction","From the northeast, toward the southwest ↙","From the southwest, toward the northeast ↗","From the northwest, toward the southeast ↘","From the southeast, toward the northwest ↖"];
+  const bands=[{n:"Polar easterlies (60°–90°N)",a:1,y0:20,dx:-1},{n:"Prevailing westerlies (30°–60°N)",a:2,y0:100,dx:1},{n:"Trade winds (0°–30°N)",a:1,y0:180,dx:-1}];
+  const got=S.acts.belts?[true,true,true]:[false,false,false];
+  el.innerHTML=`<h3>Label the wind belts</h3><p class="small muted">Choose which way each belt blows near the surface in the Northern Hemisphere. Hint: winds curve to the right.</p>
+   <div class="actgrid"><svg viewBox="0 0 360 270" class="viz" id="bsvg" role="img" aria-label="Northern Hemisphere wind belts from equator to pole"></svg><div id="bsel"></div></div>
+   <div class="btnrow"><button class="btn primary" id="bchk">Check my belts</button></div><p class="status" id="bst"></p>`;
+  const svg=el.querySelector("#bsvg"),sel=el.querySelector("#bsel"),st=el.querySelector("#bst");
+  sel.innerHTML=bands.map((b,k)=>`<label class="field">${b.n}<br><select data-k="${k}">${opts.map((o,j)=>`<option value="${j}" ${got[k]&&j===b.a?"selected":""}>${o}</option>`).join("")}</select></label>`).join("");
+  function paint(){
+    let g=`<rect width="360" height="270" fill="var(--surface2)"/>`;
+    const fills=["#DCEEF7","#CFE7D8","#F6E3B9"];
+    bands.forEach((b,k)=>{g+=`<rect x="0" y="${b.y0}" width="360" height="80" fill="${fills[k]}"/>`;
+      if(got[k]){for(let i=0;i<4;i++){const cx=60+i*80,cy=b.y0+40;const x1=cx-b.dx*22,y1=cy+(b.dx>0?14:-14),x2=cx+b.dx*22,y2=cy-(b.dx>0?14:-14);
+        g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#15233B" stroke-width="4" marker-end="url(#wa)" class="flow"/>`;}}
+      else g+=`<text x="180" y="${b.y0+46}" text-anchor="middle" font-size="22" fill="#4A5A73">?</text>`;});
+    g=`<defs><marker id="wa" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15233B"/></marker></defs>`+g;
+    [["90°N North Pole · high pressure, sinking air",16],["60°N · low pressure, rising air",104],["30°N · high pressure, sinking air",184],["0° Equator · low pressure, rising air",266]].forEach(([t,y])=>g+=`<text x="6" y="${y}" font-size="11" font-weight="800" fill="#15233B">${t}</text>`);
+    g+=`<text x="300" y="${180-4}" font-size="16">⭐</text><text x="318" y="176" font-size="11" font-weight="800" fill="#15233B">Texas</text>`;
+    svg.innerHTML=g;
+  }
+  el.querySelector("#bchk").onclick=()=>{
+    const v=[...sel.querySelectorAll("select")].map(s=>+s.value);
+    v.forEach((x,k)=>{got[k]=x===bands[k].a;});paint();
+    const n=got.filter(Boolean).length;
+    if(n===3){st.className="status ok";st.textContent="All three belts are blowing! Notice Texas sits right where the trade winds meet the westerlies.";done();}
+    else{st.className="status no";st.textContent=`${n} of 3 correct. Remember: surface air flows from high pressure toward low pressure, then curves to the right.`;}
+  };
+  paint();if(S.acts.belts){st.className="status ok";st.textContent="All three belts labeled.";done();}
+};
+
+ACTS.coriolis=(el,done)=>{
+  const seen=new Set(S.acts.corSeen||[]);
+  el.innerHTML=`<h3>Santa’s snowball toss</h3><p class="small muted">The view is from space, looking down on the North Pole. Santa throws straight toward Texas.</p>
+   <div class="actgrid"><canvas id="cc" width="320" height="320" class="viz" style="max-width:360px" aria-label="Top view of Earth from above the North Pole"></canvas>
+   <div class="readout"><div class="btnrow"><button class="pill" data-s="0">Earth not spinning</button><button class="pill" data-s="1">Earth spinning</button></div>
+   <button class="btn primary" id="toss">Throw the snowball</button><p id="cr" style="margin-top:10px">Pick a setting, then throw.</p></div></div><p class="status" id="cst"></p>`;
+  const cv=el.querySelector("#cc"),ctx=cv.getContext("2d"),cr=el.querySelector("#cr"),cst=el.querySelector("#cst"),pills=[...el.querySelectorAll(".pill")];
+  let spin=null,anim=null;
+  pills.forEach(p=>{if(seen.has(p.dataset.s))p.classList.add("seen");p.onclick=()=>{spin=+p.dataset.s;pills.forEach(q=>q.classList.toggle("sel",q===p));base(0,[]);};});
+  function base(rot,trail){
+    const css=getComputedStyle(document.documentElement);
+    ctx.clearRect(0,0,320,320);
+    ctx.fillStyle="#2E6FA3";ctx.beginPath();ctx.arc(160,160,140,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;
+    for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(160,160);ctx.lineTo(160+140*Math.cos(a),160+140*Math.sin(a));ctx.stroke();}
+    [50,95].forEach(r=>{ctx.beginPath();ctx.arc(160,160,r,0,7);ctx.stroke();});
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(160,160,22,0,7);ctx.fill();
+    ctx.fillStyle="#15233B";ctx.font="bold 11px Nunito, sans-serif";ctx.textAlign="center";ctx.fillText("North",160,158);ctx.fillText("Pole",160,170);
+    ctx.fillStyle="#F2C14E";ctx.beginPath();ctx.arc(160,286,9,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 12px Nunito, sans-serif";ctx.fillText("Texas",160,310);
+    if(spin===1){ctx.strokeStyle="#F2C14E";ctx.lineWidth=3;ctx.beginPath();ctx.arc(160,160,150,-0.8,-2.4,true);ctx.stroke();
+      const ex=160+150*Math.cos(-2.4),ey=160+150*Math.sin(-2.4);ctx.fillStyle="#F2C14E";ctx.beginPath();ctx.moveTo(ex-6,ey-8);ctx.lineTo(ex+8,ey-4);ctx.lineTo(ex-2,ey+8);ctx.closePath();ctx.fill();
+      ctx.fillStyle="#F2C14E";ctx.font="bold 11px Nunito, sans-serif";ctx.fillText("spins counterclockwise",160,12);}
+    if(trail.length){ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();trail.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+      const [x,y]=trail[trail.length-1];ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();}
+  }
+  el.querySelector("#toss").onclick=()=>{
+    if(spin===null){cr.textContent="Pick a setting first.";return;}
+    cancelAnimationFrame(anim);const trail=[];const t0=performance.now();const dur=reduceMotion?1:1800;
+    const step=now=>{const t=Math.min(1,(now-t0)/dur);
+      const pts=reduceMotion?40:1;
+      for(let s=0;s<pts;s++){const tt=reduceMotion?(s+1)/pts:t;const r=22+tt*104,a=Math.PI/2+(spin?tt*0.9:0);trail.push([160+r*Math.cos(a),160+r*Math.sin(a)]);}
+      base(spin?t*0.9:0,trail);
+      if(t<1&&!reduceMotion&&cv.isConnected)anim=requestAnimationFrame(step);else finish();};
+    anim=requestAnimationFrame(step);
+  };
+  function finish(){
+    seen.add(String(spin));S.acts.corSeen=[...seen];save();pills[spin].classList.add("seen");
+    cr.innerHTML=spin?"<b>Missed!</b> Earth turned under the snowball. From Santa’s point of view, it curved to its <b>right</b> and landed west of Texas. Winds curve the same way.":"<b>Bullseye.</b> With no spin, the snowball travels in a straight line to Texas.";
+    if(seen.size===2){cst.className="status ok";cst.textContent="You’ve seen the Coriolis effect. In the Northern Hemisphere, moving air curves right.";done();}
+    else{cst.className="status";cst.textContent="Now try the other setting.";}
+  }
+  base(0,[]);if(seen.size===2){cst.className="status ok";cst.textContent="Both settings tried.";done();}
+};
+
+ACTS.airmass=(el,done)=>{
+  const rows=[{n:"Continental polar (cP)",s:0,p:0},{n:"Maritime polar (mP)",s:1,p:1},{n:"Maritime tropical (mT)",s:2,p:2},{n:"Continental tropical (cT)",s:3,p:3}];
+  const SRC=["Northern Canada","North Pacific Ocean","Gulf of Mexico","Deserts of northern Mexico"],PR=["Cold and dry","Cool and moist","Warm and humid","Hot and dry"];
+  el.innerHTML=`<h3>Match the air masses</h3><p class="small muted">Pick where each air mass forms and what it feels like.</p>
+   <div id="am">${rows.map((r,k)=>`<div class="matchrow" data-k="${k}"><span class="name">${r.n}</span>
+    <select data-f="s" aria-label="Source of ${r.n}"><option value="-1">Forms over…</option>${SRC.map((x,j)=>`<option value="${j}">${x}</option>`).join("")}</select>
+    <select data-f="p" aria-label="Properties of ${r.n}"><option value="-1">Feels…</option>${PR.map((x,j)=>`<option value="${j}">${x}</option>`).join("")}</select></div>`).join("")}</div>
+   <div class="btnrow"><button class="btn primary" id="amc">Check matches</button></div><p class="status" id="ams"></p>`;
+  const st=el.querySelector("#ams");
+  if(S.acts.airmass){el.querySelectorAll(".matchrow").forEach(r=>{const k=+r.dataset.k;r.querySelector("[data-f=s]").value=rows[k].s;r.querySelector("[data-f=p]").value=rows[k].p;r.classList.add("ok");});st.className="status ok";st.textContent="All four air masses matched.";done();}
+  el.querySelector("#amc").onclick=()=>{let n=0;
+    el.querySelectorAll(".matchrow").forEach(r=>{const k=+r.dataset.k;const ok=+r.querySelector("[data-f=s]").value===rows[k].s&&+r.querySelector("[data-f=p]").value===rows[k].p;r.classList.toggle("ok",ok);r.classList.toggle("no",!ok);if(ok)n++;});
+    if(n===4){st.className="status ok";st.textContent="All four matched! Continental = dry, maritime = moist, polar = cold, tropical = warm.";done();}
+    else{st.className="status no";st.textContent=`${n} of 4 correct. Use the two words in each name as clues.`;}};
+};
+
+ACTS.front=(el,done)=>{
+  const cols=[{h:"Christmas Eve morning (before the front)",o:["Warm and humid, south winds off the Gulf","Freezing, clear skies, north winds","Hurricane-force winds"],a:0},
+              {h:"Afternoon (the front arrives)",o:["Calm and sunny","A line of thunderstorms, gusty shifting winds","Steady snow for three days"],a:1},
+              {h:"Christmas Eve night (after the front)",o:["Muggy and warm","Cold, dry air, north winds, clearing skies","Thick fog from the Gulf"],a:1}];
+  el.innerHTML=`<h3>Build the Christmas Eve forecast</h3><p class="small muted">A blue norther (continental polar air) slams into warm Gulf air (maritime tropical). Choose the weather for each part of the day.</p>
+   <div class="sortgrid">${cols.map((c,k)=>`<div class="gift" data-k="${k}"><p>${c.h}</p><select aria-label="${c.h}"><option value="-1">Choose…</option>${c.o.map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select></div>`).join("")}</div>
+   <div class="btnrow"><button class="btn primary" id="fc">Broadcast forecast</button></div><p class="status" id="fs"></p>`;
+  const fs=el.querySelector("#fs");
+  if(S.acts.front){el.querySelectorAll(".gift").forEach(g=>{g.querySelector("select").value=cols[+g.dataset.k].a;g.classList.add("ok");});fs.className="status ok";fs.textContent="Forecast broadcast.";done();}
+  el.querySelector("#fc").onclick=()=>{let n=0;el.querySelectorAll(".gift").forEach(g=>{const k=+g.dataset.k,ok=+g.querySelector("select").value===cols[k].a;g.classList.toggle("ok",ok);if(ok)n++;});
+    if(n===3){fs.className="status ok";fs.textContent="Perfect forecast! Warm and humid, then storms as cold air shoves the warm air up, then cold and clear. Santa should pack a scarf.";done();}
+    else{fs.className="status no";fs.textContent=`${n} of 3 correct. Think about which air mass is in charge at each time.`;}};
+};
+
+ACTS.builder=(el,done)=>{
+  const R=S.acts.buildR||(S.acts.buildR={});
+  const REASONS={equator:"Too close to the equator: no Coriolis spin",land:"Over land: no warm water to fuel it",cool:"Ocean too cool to power a storm",dry:"Air too dry: not enough water vapor",shear:"Strong wind shear tore the storm apart"};
+  el.innerHTML=`<h3>The Storm Factory</h3>
+   <div class="actgrid"><div><canvas id="hc" width="300" height="300" class="viz" style="max-width:340px;display:block;margin:auto" aria-label="Storm strength picture"></canvas>
+     <div class="readout" style="margin-top:10px"><div class="big" id="hs">—</div><p id="hr"></p></div></div>
+    <div class="ctrls">
+     <fieldset><legend>Ocean surface temperature: <span id="sv"></span></legend><input type="range" id="sst" min="20" max="31" step="0.5" value="24"></fieldset>
+     <fieldset><legend>Air mass</legend><label><input type="radio" name="hum" value="dry"> Continental (dry)</label><br><label><input type="radio" name="hum" value="moist" checked> Maritime tropical (humid)</label></fieldset>
+     <fieldset><legend>Winds high in the sky</legend><label><input type="radio" name="sh" value="strong"> Strong wind shear</label><br><label><input type="radio" name="sh" value="weak" checked> Weak wind shear</label></fieldset>
+     <fieldset><legend>Location</legend><select id="loc"><option value="ocean">Tropical ocean, 10°–20°N</option><option value="equator">Right on the equator, 0°</option><option value="land">Over land</option></select></fieldset>
+     <div class="readout"><p><b>Mission</b></p><ul class="checklist" id="cl"></ul></div>
+    </div></div><p class="status" id="bst"></p>`;
+  const cv=el.querySelector("#hc"),ctx=cv.getContext("2d"),hs=el.querySelector("#hs"),hr=el.querySelector("#hr"),sv=el.querySelector("#sv"),cl=el.querySelector("#cl"),bst=el.querySelector("#bst");
+  let strength=0,ang=0;
+  function evalStorm(){
+    const sst=+el.querySelector("#sst").value,hum=el.querySelector("input[name=hum]:checked").value,sh=el.querySelector("input[name=sh]:checked").value,loc=el.querySelector("#loc").value;
+    sv.textContent=`${sst.toFixed(1)} °C (${Math.round(sst*9/5+32)} °F)`;
+    let reason=null;
+    if(loc==="land")reason="land";else if(loc==="equator")reason="equator";else if(sst<26.5)reason="cool";else if(hum==="dry")reason="dry";else if(sh==="strong")reason="shear";
+    if(reason){strength=0;R[reason]=true;hs.textContent="No storm";hr.textContent=REASONS[reason]+".";}
+    else if(sst<27.5){strength=1;hs.textContent="Tropical storm";hr.textContent="It’s spinning! Winds 39–73 mph. Warmer water would feed it more energy.";}
+    else if(sst<29){strength=2;hs.textContent="Hurricane, Category 1–2";hr.textContent="Winds 74–110 mph. A clear eye is forming.";}
+    else{strength=3;hs.textContent="Major hurricane, Category 3–5";hr.textContent="Winds over 110 mph. Very warm water is pouring energy into this storm.";R.major=true;}
+    save();paintList();
+  }
+  function paintList(){
+    const fails=Object.keys(REASONS).filter(k=>R[k]).length;
+    cl.innerHTML=`<li class="${R.major?"got":""}">Build a major hurricane</li><li class="${fails>=3?"got":""}">Find 3 ways a storm fails (${Math.min(fails,3)}/3)</li>`;
+    if(R.major&&fails>=3){bst.className="status ok";bst.textContent="Factory mastered! Every ingredient matters: warm water, humid air, weak shear, and Coriolis spin.";done();}
+  }
+  el.querySelectorAll("input,select").forEach(i=>i.addEventListener("input",evalStorm));
+  function drawFrame(){
+    if(!cv.isConnected)return;
+    ctx.clearRect(0,0,300,300);ctx.fillStyle="#21507E";ctx.fillRect(0,0,300,300);
+    if(strength>0){
+      const arms=3+strength,rad=50+strength*28;
+      ctx.save();ctx.translate(150,150);ctx.rotate(-ang);
+      for(let a=0;a<arms;a++){ctx.beginPath();for(let t=0;t<1;t+=0.02){const r=12+t*rad,th=a*2*Math.PI/arms+t*3.2;ctx.lineTo(r*Math.cos(th),r*Math.sin(th));}
+        ctx.strokeStyle=`rgba(255,255,255,${0.45+strength*0.15})`;ctx.lineWidth=8+strength*3;ctx.lineCap="round";ctx.stroke();}
+      ctx.restore();
+      if(strength>=2){ctx.fillStyle="#21507E";ctx.beginPath();ctx.arc(150,150,8+strength*2,0,7);ctx.fill();}
+      ang+=reduceMotion?0:0.01+strength*0.012;
+    }else{ctx.fillStyle="rgba(255,255,255,.5)";for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(60+i*36,150+Math.sin(i)*20,14,0,7);ctx.fill();}}
+    ctx.fillStyle="#fff";ctx.font="bold 12px Nunito, sans-serif";ctx.fillText(strength?"spinning counterclockwise":"scattered clouds",10,290);
+    requestAnimationFrame(drawFrame);
+  }
+  evalStorm();drawFrame();
+};
+
+ACTS.basins=(el,done)=>{
+  const L=[["Off the coast of the Philippines","T"],["In the Gulf of Mexico near Texas","H"],["In the Bay of Bengal near India","C"],["Off the Pacific coast of Mexico","H"],["Near northern Australia","C"],["Near Japan","T"]];
+  const N={H:"Hurricane",T:"Typhoon",C:"Cyclone"};const ok=new Set(S.acts.basinOk||[]);
+  el.innerHTML=`<h3>Name that storm</h3><p class="small muted">Each spot has a powerful tropical cyclone. What do people there call it?</p><div class="sortgrid" id="bg"></div><p class="status" id="bgs"></p>`;
+  const bg=el.querySelector("#bg"),bgs=el.querySelector("#bgs");
+  L.forEach(([t,a],k)=>{const d=document.createElement("div");d.className="gift"+(ok.has(k)?" ok":"");
+    d.innerHTML=`<p>🌀 ${t}</p><div class="btnrow">${Object.keys(N).map(x=>`<button class="btn" data-v="${x}">${N[x]}</button>`).join("")}</div><div class="small status"></div>`;
+    const m=d.querySelector(".status");
+    const lock=()=>{d.querySelectorAll("button").forEach(b=>{b.disabled=true;if(b.dataset.v===a)b.classList.add("green");});m.className="small status ok";m.textContent="Correct!";};
+    if(ok.has(k))lock();
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v===a){ok.add(k);S.acts.basinOk=[...ok];save();d.classList.add("ok");lock();chk();}else{m.className="small status no";m.textContent="Check the list in the briefing.";}});
+    bg.appendChild(d);});
+  function chk(){bgs.className="status"+(ok.size===L.length?" ok":"");bgs.textContent=ok.size===L.length?"All storms named. Same storm, different oceans, different names.":`${ok.size} of ${L.length} named.`;if(ok.size===L.length)done();}
+  chk();
+};
+
+/* ===================== SLEIGH GAME ===================== */
+function renderSleigh(){
+  view.innerHTML=`
+   <div class="wshead"><button class="btn" id="toMap">← Map</button><h2 style="margin:0">🛷 Christmas Eve Launch</h2><span class="tag">TEKS 8.10A–C</span></div>
+   <section class="panel">
+    <p>Fly Santa’s sleigh with the <b>↑ ↓ arrow keys</b> (or W and S), or move your mouse or finger over the sky. Grab presents 🎁 and dodge storm clouds ⛈️. Every few seconds you’ll reach a <b>weather checkpoint</b>. Answer correctly for a tailwind boost. Finish 8 checkpoints to deliver Christmas.</p>
+    <div class="hud" aria-live="polite"><span>🎁 <span id="hp">0</span></span><span>✅ <span id="hc2">0</span>/8 checkpoints</span><span>⛈️ hits: <span id="hh">0</span></span><span>Run score: <span id="hsc">0</span></span>${S.sleighBest?`<span class="muted">Best: ${S.sleighBest}</span>`:""}</div>
+    <div class="gamebox"><canvas id="sc" width="760" height="380" aria-label="Sleigh flying game"></canvas><div class="modal" id="qm" hidden></div></div>
+    <div class="touchrow"><button class="btn" id="upB" aria-label="Fly up">▲</button><button class="btn" id="dnB" aria-label="Fly down">▼</button></div>
+    <div class="btnrow"><button class="btn primary" id="startRun">Start the flight</button></div>
+   </section>`;
+  document.getElementById("toMap").onclick=()=>{G.running=false;go("hub");};
+  const cv=document.getElementById("sc"),ctx=cv.getContext("2d"),qm=document.getElementById("qm");
+  const G={running:false,paused:false,y:190,target:null,v:0,objs:[],stars:Array.from({length:70},()=>({x:Math.random()*760,y:Math.random()*330,s:Math.random()*1.8+.4})),t:0,next:3,spawn:0,presents:0,hits:0,correct:0,cps:0,boost:0,flash:0,keys:{},qlist:[]};
+  window.__G=G;
+  const H=380,Wd=760;
+  function score(){return Math.max(0,G.presents*25+G.correct*150-G.hits*30);}
+  function hud(){hp.textContent=G.presents;hc2.textContent=G.cps;hh.textContent=G.hits;hsc.textContent=score();}
+  const hp=document.getElementById("hp"),hc2=document.getElementById("hc2"),hh=document.getElementById("hh"),hsc=document.getElementById("hsc");
+  addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown"].includes(e.key)&&G.running)e.preventDefault();G.keys[e.key.toLowerCase()]=true;});
+  addEventListener("keyup",e=>{G.keys[e.key.toLowerCase()]=false;});
+  const ptr=e=>{const r=cv.getBoundingClientRect();G.target=(e.clientY-r.top)/r.height*H;};
+  cv.addEventListener("pointermove",ptr);cv.addEventListener("pointerdown",ptr);cv.addEventListener("pointerleave",()=>G.target=null);
+  const hold=(id,dir)=>{const b=document.getElementById(id);b.onpointerdown=()=>{G.keys[dir]=true;};b.onpointerup=b.onpointerleave=()=>{G.keys[dir]=false;};};
+  hold("upB","arrowup");hold("dnB","arrowdown");
+  document.getElementById("startRun").onclick=()=>{
+    Object.assign(G,{running:true,paused:false,y:190,objs:[],t:0,next:9,spawn:0,presents:0,hits:0,correct:0,cps:0,boost:0,qlist:shuffle(Object.keys(SLEIGH_Q)).slice(0,8)});
+    document.getElementById("startRun").hidden=true;hud();last=performance.now();cv.focus&&cv.focus();requestAnimationFrame(loop);
+  };
+  let last=performance.now();
+  function loop(now){
+    if(!cv.isConnected||!G.running)return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!G.paused){update(dt);}
+    draw();requestAnimationFrame(loop);
+  }
+  function update(dt){
+    G.t+=dt;const sp=(220+G.cps*12)*(G.boost>0?1.5:1);if(G.boost>0)G.boost-=dt;if(G.flash>0)G.flash-=dt;
+    if(G.keys["arrowup"]||G.keys["w"])G.y-=260*dt;else if(G.keys["arrowdown"]||G.keys["s"])G.y+=260*dt;
+    else if(G.target!=null)G.y+=(G.target-G.y)*Math.min(1,dt*6);
+    G.y=Math.max(30,Math.min(H-40,G.y));
+    G.spawn-=dt;if(G.spawn<=0){G.spawn=0.55+Math.random()*0.5;const storm=Math.random()<0.38+G.cps*0.02;
+      G.objs.push(storm?{k:"c",x:Wd+40,y:40+Math.random()*(H-90),r:26+Math.random()*10}:{k:"p",x:Wd+20,y:30+Math.random()*(H-70),c:["#E0283B","#2FA36B","#F2C14E","#3E9CC0"][Math.floor(Math.random()*4)]});}
+    G.stars.forEach(s=>{s.x-=sp*0.15*s.s*dt;if(s.x<0)s.x+=Wd;});
+    const sx=150;
+    G.objs.forEach(o=>{o.x-=sp*dt;
+      if(o.hit)return;
+      const dx=o.x-sx,dy=o.y-G.y;
+      if(o.k==="p"&&Math.abs(dx)<34&&Math.abs(dy)<26){o.hit=true;G.presents++;hud();}
+      if(o.k==="c"&&Math.abs(dx)<o.r+22&&Math.abs(dy)<o.r){o.hit=true;G.hits++;G.flash=.4;hud();}
+    });
+    G.objs=G.objs.filter(o=>o.x>-60&&!(o.hit&&o.k==="p"));
+    if(G.t>=G.next){checkpoint();}
+  }
+  function checkpoint(){
+    G.paused=true;const id=G.qlist[G.cps],q=SLEIGH_Q[id];
+    qm.hidden=false;qm.innerHTML=`<div style="width:100%;max-width:560px"><div id="qq"></div><div class="btnrow" style="justify-content:center"><button class="btn primary" id="keep" disabled>Keep flying</button></div></div>`;
+    const rec=S.quiz["sl_"+id];
+    const d=qm.querySelector("#qq");
+    // fresh attempt each run, but only the first attempt ever is logged
+    const k0=shuffle(q.o.map((_,k)=>k));
+    d.innerHTML=`<div class="q"><div class="prompt">⛅ Weather checkpoint ${G.cps+1} of 8: ${q.q}</div><div class="opts">${k0.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}</div><div class="fb"></div></div>`;
+    const fb=d.querySelector(".fb"),keep=qm.querySelector("#keep");
+    d.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const ok=+b.dataset.k===q.a;
+      if(!S.quiz["sl_"+id])S.quiz["sl_"+id]={first:ok,tries:1,done:true,q:q.q};
+      d.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.k===q.a)x.classList.add("right");});
+      if(ok){G.correct++;G.boost=3;fb.className="fb show ok";fb.innerHTML=`<b>Tailwind!</b> ${q.why}`;}
+      else{b.classList.add("wrong");fb.className="fb show no";fb.innerHTML=`<b>Headwind.</b> ${q.why}`;}
+      save();keep.disabled=false;keep.focus();
+    });
+    keep.onclick=()=>{qm.hidden=true;G.cps++;hud();G.next=G.t+9;G.objs=G.objs.filter(o=>o.x>300);
+      if(G.cps>=8){endRun();}else{G.paused=false;last=performance.now();}};
+    d.querySelector(".opt").focus();
+  }
+  function endRun(){
+    G.running=false;const sc=score();const gain=Math.max(0,sc-(S.sleighBest||0));
+    S.sleighBest=Math.max(S.sleighBest||0,sc);addSpirit(gain);
+    const first=!S.done.sleigh;
+    if(first){S.done.sleigh=true;addSpirit(200);}
+    save();
+    draw();
+    overlay(`<div style="font-size:3rem">🛷🎄</div><h2>Christmas is delivered!</h2><p>Run score: <b>${sc}</b> (${G.presents} presents, ${G.correct} of 8 checkpoints correct, ${G.hits} storm hits).</p>${gain?`<p>+${gain} Christmas Spirit${first?" and +200 for the final ornament":""}.</p>`:"<p>That run didn’t beat your best, but you can fly again.</p>"}`,()=>go("finish"));
+  }
+  function draw(){
+    ctx.fillStyle="#0E1E3D";ctx.fillRect(0,0,Wd,H);
+    const grd=ctx.createLinearGradient(0,0,0,H);grd.addColorStop(0,"rgba(70,179,134,.10)");grd.addColorStop(1,"rgba(14,30,61,0)");ctx.fillStyle=grd;ctx.fillRect(0,0,Wd,H);
+    ctx.fillStyle="#fff";G.stars.forEach(s=>{ctx.globalAlpha=.4+s.s*.3;ctx.fillRect(s.x,s.y,s.s,s.s);});ctx.globalAlpha=1;
+    ctx.fillStyle="#E8F1F6";ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=Wd;x+=40)ctx.lineTo(x,H-18-8*Math.sin((x+G.t*60)/70));ctx.lineTo(Wd,H);ctx.fill();
+    G.objs.forEach(o=>{
+      if(o.k==="p"){ctx.fillStyle=o.c;ctx.fillRect(o.x-12,o.y-12,24,24);ctx.fillStyle="#fff";ctx.fillRect(o.x-2,o.y-12,4,24);ctx.fillRect(o.x-12,o.y-2,24,4);}
+      else{ctx.globalAlpha=o.hit?.35:1;ctx.fillStyle="#56617A";[[-14,4,o.r*.7],[8,0,o.r*.8],[0,-12,o.r*.65]].forEach(([dx,dy,r])=>{ctx.beginPath();ctx.arc(o.x+dx,o.y+dy,r,0,7);ctx.fill();});
+        ctx.strokeStyle="#F2C14E";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o.x,o.y+10);ctx.lineTo(o.x-6,o.y+24);ctx.lineTo(o.x+2,o.y+24);ctx.lineTo(o.x-4,o.y+38);ctx.stroke();ctx.globalAlpha=1;}
+    });
+    const x=150,y=G.y;
+    if(G.flash>0&&Math.floor(G.flash*20)%2)ctx.globalAlpha=.4;
+    // reindeer
+    ctx.strokeStyle="#C9A46B";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+28,y-4);ctx.lineTo(x+62,y-6);ctx.stroke();
+    ctx.fillStyle="#8A5A36";ctx.beginPath();ctx.ellipse(x+76,y-6,16,8,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x+93,y-13,6,0,7);ctx.fill();
+    ctx.fillStyle="#E0283B";ctx.beginPath();ctx.arc(x+99,y-12,3,0,7);ctx.fill();
+    ctx.strokeStyle="#6B4423";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+91,y-18);ctx.lineTo(x+87,y-27);ctx.moveTo(x+94,y-18);ctx.lineTo(x+97,y-27);ctx.stroke();
+    ctx.beginPath();const leg=Math.sin(G.t*14)*4;ctx.moveTo(x+68,y);ctx.lineTo(x+66-leg,y+10);ctx.moveTo(x+84,y);ctx.lineTo(x+86+leg,y+10);ctx.stroke();
+    // sleigh
+    ctx.fillStyle="#B8243B";ctx.beginPath();ctx.moveTo(x-30,y-8);ctx.lineTo(x+22,y-8);ctx.quadraticCurveTo(x+30,y-8,x+30,y-20);ctx.lineTo(x+30,y+6);ctx.lineTo(x-26,y+6);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#2FA36B";ctx.fillRect(x-22,y-20,14,12);ctx.fillStyle="#F2C14E";ctx.fillRect(x-6,y-16,10,8);
+    ctx.strokeStyle="#F2C14E";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-34,y+12);ctx.lineTo(x+30,y+12);ctx.quadraticCurveTo(x+38,y+12,x+38,y+4);ctx.stroke();
+    ctx.globalAlpha=1;
+    if(G.boost>0){ctx.strokeStyle="rgba(242,193,78,.7)";ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x-40-i*6,y-10+i*6);ctx.lineTo(x-80-i*10,y-10+i*6);ctx.stroke();}}
+    if(!G.running&&G.cps===0){ctx.fillStyle="#fff";ctx.font="28px 'Lilita One', sans-serif";ctx.textAlign="center";ctx.fillText("Press “Start the flight”",Wd/2,H/2-40);ctx.textAlign="left";}
+  }
+  draw();
+}
+
+/* ---------- finish ---------- */
+function renderFinish(){
+  const st=firstTryStats();const pct=st.n?Math.round(st.r/st.n*100):0;
+  view.innerHTML=`
+  <section class="panel cert">
+   <p>By order of Santa Claus, the North Pole Weather Desk certifies</p>
+   <div class="who">${esc(S.name)}</div>
+   <p>as an <b>Official Christmas Eve Forecaster</b></p>
+   <div class="stats"><div><b>${S.spirit.toLocaleString()}</b>Christmas Spirit</div><div><b>${countDone()}/${W.length}</b>ornaments</div><div><b>${pct}%</b>first-try correct</div><div><b>${fmtTime(S.timeMs)}</b>on task</div></div>
+   ${treeSVG().replace("<svg","<svg style=\"max-width:200px\"")}
+   <p class="small">When you’re done, this button saves your report and clears the page for the next class.</p>
+   <div class="btnrow" style="justify-content:center"><button class="btn primary" id="dlr">Download report &amp; reset</button><button class="btn" id="again">Fly the sleigh again</button><button class="btn" id="map">Back to the map</button></div>
+   <p class="small status" id="dlmsg"></p>
+  </section>`;
+  document.getElementById("dlr").onclick=downloadAndReset;
+  document.getElementById("again").onclick=()=>go("sleigh");
+  document.getElementById("map").onclick=()=>go("hub");
+}
+
+function buildReport(){
+  const st=firstTryStats();
+  const rows=W.filter(w=>w.steps.length).map(w=>{
+    const ks=w.steps.filter(s=>s.t==="quiz").flatMap(s=>s.qs);
+    const ans=ks.filter(k=>S.quiz[k]);const r=ans.filter(k=>S.quiz[k].first).length;
+    return `<h3>${esc(w.title)} (TEKS ${w.teks}) — ${S.done[w.id]?"Completed":"Not finished"}</h3>
+      <p>First-try correct: ${r} of ${ks.length}</p>
+      <ul>${ks.map(k=>`<li>${S.quiz[k]?(S.quiz[k].first?"✔ ":"✘ "):"– "}${esc(Q[k].q)}</li>`).join("")}</ul>
+      <p><b>Field note:</b></p><blockquote>${esc(S.notes[w.id]||"(not written yet)").replace(/\n/g,"<br>")}</blockquote>`;}).join("");
+  const sk=Object.keys(SLEIGH_Q).filter(k=>S.quiz["sl_"+k]);
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Weather Desk report: ${esc(S.name)}</title>
+  <style>body{font-family:Verdana,sans-serif;max-width:760px;margin:30px auto;padding:0 16px;color:#15233B;line-height:1.5}h1{color:#B8243B}h3{margin-top:28px;color:#1E6B4F}blockquote{border-left:4px solid #C98F0E;margin:6px 0;padding:6px 12px;background:#F4F8FB}table td{padding:4px 12px 4px 0}</style></head><body>
+  <h1>North Pole Weather Desk — Student Report</h1>
+  <table><tr><td><b>Student</b></td><td>${esc(S.name)}</td></tr><tr><td><b>Class period</b></td><td>${esc(S.period)}</td></tr>
+  <tr><td><b>Downloaded</b></td><td>${new Date().toLocaleString()}</td></tr><tr><td><b>Time on task</b></td><td>${fmtTime(S.timeMs)}</td></tr>
+  <tr><td><b>Workshops completed</b></td><td>${countDone()} of ${W.length}</td></tr><tr><td><b>First-try correct (all questions)</b></td><td>${st.r} of ${st.n}</td></tr>
+  <tr><td><b>Christmas Spirit</b></td><td>${S.spirit}</td></tr><tr><td><b>Best sleigh run</b></td><td>${S.sleighBest||0}</td></tr></table>
+  ${rows}
+  <h3>Christmas Eve Launch checkpoints (TEKS 8.10A–C) — ${S.done.sleigh?"Completed":"Not finished"}</h3>
+  <ul>${sk.map(k=>`<li>${S.quiz["sl_"+k].first?"✔ ":"✘ "}${esc(SLEIGH_Q[k].q)}</li>`).join("")||"<li>No checkpoints yet</li>"}</ul>
+  <p style="margin-top:30px;font-size:.85em;color:#4A5A73">✔ = correct on first try. ✘ = needed more than one try. Students must answer correctly to continue.</p>
+  </body></html>`;
+}
+
+/* ===================== ROUTER ===================== */
+function go(v,arg){
+  if(!S.name&&v!=="start")v="start";
+  if(v==="start")renderStart();else if(v==="hub")renderHub();else if(v==="ws")renderWS(arg);else if(v==="sleigh")renderSleigh();else if(v==="finish")renderFinish();
+  window.scrollTo(0,0);
+}
+
+/* ===================== SNOW ===================== */
+(function(){
+  if(reduceMotion)return;
+  const c=document.getElementById("snow"),x=c.getContext("2d");let w,h,f=[];
+  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;}rs();addEventListener("resize",rs);
+  for(let i=0;i<60;i++)f.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.4+.8,v:Math.random()*.6+.3,d:Math.random()*6});
+  function t(){x.clearRect(0,0,w,h);const dark=getComputedStyle(document.documentElement).colorScheme==="dark";x.fillStyle=dark?"rgba(255,255,255,.7)":"rgba(62,156,192,.35)";
+    f.forEach(p=>{p.y+=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.3;if(p.y>h){p.y=-5;p.x=Math.random()*w;}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});requestAnimationFrame(t);}
+  t();
+})();
+
+paintSpirit();
+go(S.name?"hub":"start");
+</script>
+</body>
+</html>
